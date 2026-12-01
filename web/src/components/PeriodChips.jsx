@@ -4,7 +4,8 @@ import { shiftIso } from '../lib/period.js';
 import { todayIso } from '../lib/format.js';
 
 // "Неделя / Месяц / Свой период" chips with the custom period sheet.
-export default function PeriodChips({ period, onChange }) {
+// `allTime`: also "Всё время" (comparison only, I-58, mockup G-33).
+export default function PeriodChips({ period, onChange, allTime = false }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -13,6 +14,7 @@ export default function PeriodChips({ period, onChange }) {
         {[
           ['week', 'Неделя'],
           ['month', 'Месяц'],
+          ...(allTime ? [['all', 'Всё время']] : []),
         ].map(([value, label]) => (
           <button
             key={value}
