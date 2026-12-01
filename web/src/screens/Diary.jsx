@@ -7,6 +7,7 @@ import { OPTION_BY_CODE } from '../data/options.js';
 import { BAGS, bagOf } from '../lib/bags.js';
 import { countText } from '../lib/format.js';
 import { describePeriod, inRange, shortDate } from '../lib/period.js';
+import { axisLabelIndexes } from '../lib/axis.js';
 import { emotionPoint, motivationPoint, sortEntries } from '../lib/points.js';
 import { diarySummary } from '../lib/analysis/diary.js';
 import { BurnoutArticleButton, RedFlagText } from '../components/ArticleCards.jsx';
@@ -44,16 +45,10 @@ export default function Diary({ diary, entries, onBack, onAddEntry, onOpenEntry,
   if (mode !== 'emotions')
     series.push({ name: 'Мотивация', color: 'var(--orange)', values: list.map(motivationPoint) });
 
-  // X axis: first, last and up to two dates in between.
-  const labelIdx =
-    list.length <= 4
-      ? list.map((_, i) => i)
-      : [
-          0,
-          Math.round((list.length - 1) / 3),
-          Math.round(((list.length - 1) * 2) / 3),
-          list.length - 1,
-        ];
+  // X axis: a date under every point up to 6 trainings, then an even step
+  // with ticks for the points in between (V-60).
+  const labelIdx = axisLabelIndexes(list.length);
+  const xPos = (i) => `${list.length === 1 ? 50 : (i / (list.length - 1)) * 100}%`;
 
   const newestFirst = [...sorted].reverse();
   const shown = showAll ? newestFirst : newestFirst.slice(0, LIST_PREVIEW);
@@ -151,14 +146,15 @@ export default function Diary({ diary, entries, onBack, onAddEntry, onOpenEntry,
                 <p className="axis-minus">↓ в минус</p>
 
                 <div className="x-labels">
-                  {labelIdx.map((i) => (
-                    <span
-                      key={i}
-                      style={{ left: `${list.length === 1 ? 50 : (i / (list.length - 1)) * 100}%` }}
-                    >
-                      {shortDate(list[i].trainingDate)}
-                    </span>
-                  ))}
+                  {list.map((_, i) =>
+                    labelIdx.includes(i) ? (
+                      <span key={i} style={{ left: xPos(i) }}>
+                        {shortDate(list[i].trainingDate)}
+                      </span>
+                    ) : (
+                      <i key={i} className="x-tick" style={{ left: xPos(i) }} aria-hidden="true" />
+                    ),
+                  )}
                 </div>
                 <p className="x-caption">даты тренировок</p>
 

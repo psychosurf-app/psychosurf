@@ -1282,6 +1282,17 @@ h1 {
   white-space: nowrap;
 }
 
+/* A point without a date under it (V-60). */
+.x-labels .x-tick {
+  position: absolute;
+  top: 0;
+  width: 1.5px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--hint);
+  transform: translateX(-50%);
+}
+
 .x-caption {
   margin: 2px 0 12px;
   text-align: center;
