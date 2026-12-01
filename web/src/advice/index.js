@@ -10,7 +10,7 @@
 //   the app can be read by anyone who opens the page code (R-33, rule 4).
 //   Advice texts live only in the separate test build for Yana and testers (R-39).
 
-import { selectAdvice } from './select.js';
+import { selectAdvice, pieceOf } from './select.js';
 import { noteCodes } from './noteMatch.js';
 import { POOL } from './pool.js';
 import { dictionaryCode } from '../data/options.js';
@@ -53,7 +53,7 @@ export function withAdvicePick(entry, diary, entries) {
 // pool.json and the app's own trial check (`access` from access/index.js).
 export async function loadAdviceTexts(pick, today, access) {
   if (!SERVER_MODE) return { pool: POOL, locked: !access.full };
-  const ids = [...new Set([...pick.advices.map((a) => a.special ?? a.part12), pick.part3].filter(Boolean))];
+  const ids = [...new Set([...pick.advices.map(pieceOf), pick.part3].filter(Boolean))];
   const query = new URLSearchParams({ ids: ids.join(','), today });
   if (pick.ending) query.set('ending', pick.ending);
   const { locked, pieces, endings } = await apiGet(`/api/advice?${query}`);

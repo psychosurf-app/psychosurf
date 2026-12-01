@@ -24,7 +24,8 @@ export function OptionChips({ options, selected, onToggle }) {
 
 // "Было и другое?" — collapsed group of options of the opposite sign (mockups G-10, G-12).
 // Opens by itself if something in it is already chosen.
-export function OtherOptions({ title, options, selected, onToggle }) {
+// `hint`: small text under the title when open (I-59: main choice vs shades).
+export function OtherOptions({ title, options, selected, onToggle, hint }) {
   const hasChosen = options.some((o) => selected.includes(o.code));
   const [open, setOpen] = useState(hasChosen);
 
@@ -44,6 +45,7 @@ export function OtherOptions({ title, options, selected, onToggle }) {
           Свернуть <span aria-hidden="true">⌃</span>
         </button>
       </div>
+      {hint && <p className="group-hint">{hint}</p>}
       <OptionChips options={options} selected={selected} onToggle={onToggle} />
     </section>
   );

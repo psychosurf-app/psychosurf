@@ -733,6 +733,13 @@ h1 {
   color: var(--text-soft);
 }
 
+.group-hint {
+  margin: -4px 0 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
 .collapse-btn {
   margin-bottom: 10px;
   padding: 0;

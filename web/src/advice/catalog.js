@@ -13,17 +13,17 @@
 // `name`: what the user sees (I-50); ids stay internal.
 export const EMOTION_GROUPS = [
   { id: 'empty', name: 'Пустота', tone: 'hard', rank: 1,
-    options: ['Сл-24', 'Сл-25'], variants: ['С-6', 'С-6.2', 'С-6.3'] },
+    options: ['Сл-24', 'Сл-25'], variants: ['С-6', 'С-6.2', 'С-6.3', 'С-6.4', 'С-6.5'] },
   { id: 'fear', name: 'Страх и тревога', tone: 'hard', rank: 2,
-    options: ['Сл-29', 'Сл-30', 'Сл-33'], variants: ['С-9', 'С-9.2', 'С-9.3'] },
+    options: ['Сл-29', 'Сл-30', 'Сл-33'], variants: ['С-9', 'С-9.2', 'С-9.3', 'С-9.4', 'С-9.5'] },
   { id: 'anger', name: 'Злость и раздражение', tone: 'hard', rank: 3,
-    options: ['Сл-34', 'Сл-35', 'Сл-38', 'Сл-39'], variants: ['С-10', 'С-10.2', 'С-10.3'] },
+    options: ['Сл-34', 'Сл-35', 'Сл-38', 'Сл-39'], variants: ['С-10', 'С-10.2', 'С-10.3', 'С-10.4', 'С-10.5'] },
   { id: 'selfcrit', name: 'Самокритика', tone: 'hard', rank: 4,
-    options: ['Сл-28', 'Сл-31', 'Сл-32', 'Сл-36'], variants: ['С-8'] },
+    options: ['Сл-28', 'Сл-31', 'Сл-32', 'Сл-36'], variants: ['С-8', 'С-8.2', 'С-8.3', 'С-8.4', 'С-8.5'] },
   { id: 'tired', name: 'Усталость', tone: 'hard', rank: 5,
-    options: ['Сл-18', 'Сл-19', 'Сл-20', 'Сл-21', 'Сл-22', 'Сл-23'], variants: ['С-5'] },
+    options: ['Сл-18', 'Сл-19', 'Сл-20', 'Сл-21', 'Сл-22', 'Сл-23'], variants: ['С-5', 'С-5.2', 'С-5.3', 'С-5.4', 'С-5.5'] },
   { id: 'letdown', name: 'Разочарование', tone: 'hard', rank: 6,
-    options: ['Сл-26', 'Сл-27', 'Сл-37'], variants: ['С-7'] },
+    options: ['Сл-26', 'Сл-27', 'Сл-37'], variants: ['С-7', 'С-7.2', 'С-7.3', 'С-7.4', 'С-7.5'] },
   { id: 'pride', name: 'Гордость', tone: 'good', rank: 7,
     options: ['Сл-3', 'Сл-10', 'Сл-11', 'Сл-17'],
     variants: ['С-12', 'С-12.2', 'С-12.3', 'С-12.4', 'С-12.5'] },
@@ -50,13 +50,13 @@ export const MOTIVATION_GROUPS = [
     options: ['Сл-41', 'Сл-43', 'Сл-44', 'Сл-45'],
     variants: ['С-14', 'С-14.2', 'С-14.3', 'С-14.4', 'С-14.5'] },
   { id: 'quit', name: 'Хочу бросить', sign: 'not_forward', rank: 4,
-    options: ['Сл-56', 'Сл-57'], variants: ['С-19', 'С-19.2', 'С-19.3'] },
+    options: ['Сл-56', 'Сл-57'], variants: ['С-19', 'С-19.2', 'С-19.3', 'С-19.4', 'С-19.5'] },
   { id: 'reluctant', name: 'Через не хочу', sign: 'not_forward', rank: 5,
-    options: ['Сл-52', 'Сл-53', 'Сл-54'], variants: ['С-18', 'С-18.2', 'С-18.3'] },
+    options: ['Сл-52', 'Сл-53', 'Сл-54'], variants: ['С-18', 'С-18.2', 'С-18.3', 'С-18.4', 'С-18.5'] },
   { id: 'boredom', name: 'Скука', sign: 'not_forward', rank: 6,
-    options: ['Сл-50', 'Сл-51', 'Сл-55'], variants: ['С-17', 'С-17.2', 'С-17.3'] },
+    options: ['Сл-50', 'Сл-51', 'Сл-55'], variants: ['С-17', 'С-17.2', 'С-17.3', 'С-17.4', 'С-17.5'] },
   { id: 'ceiling', name: 'Потолок', sign: 'not_forward', rank: 7,
-    options: ['Сл-58', 'Сл-59'], variants: ['С-20', 'С-20.2', 'С-20.3'] },
+    options: ['Сл-58', 'Сл-59'], variants: ['С-20', 'С-20.2', 'С-20.3', 'С-20.4', 'С-20.5'] },
 ];
 
 // Why this group is talked about when two motivation groups tie (I-51, item 2).
@@ -71,21 +71,32 @@ export const MOTIVATION_TIE_REASONS = {
 };
 
 // Special cases, layer 3: a full advice that replaces the assembly.
+// `variants`: base text first, then Yana's extra variants (V-56, wave 3).
 // `emotion` lists emotion groups that trigger it, `motivation` the motivation group.
 // `bag`: whose part-3 heading and final line it uses.
 export const SPECIAL_CASES = [
-  { id: 'С-21', emotion: ['tired', 'empty'], motivation: 'duty', bag: 'paddling' },
-  { id: 'С-22', emotion: ['empty'], motivation: 'quit', bag: 'wiped_out' },
-  { id: 'С-23', emotion: ['fear'], motivation: 'goal', bag: 'paddling' },
-  { id: 'С-24', emotion: ['anger'], motivation: 'quit', bag: 'wiped_out' },
-  { id: 'С-25', emotion: ['selfcrit'], motivation: 'duty', bag: 'paddling' },
-  { id: 'С-26', emotion: ['pride'], motivation: 'ceiling', bag: 'sunbathing' },
-  { id: 'С-28', emotion: ['calm'], motivation: 'boredom', bag: 'sunbathing' },
-  { id: 'С-29', emotion: ['fear'], motivation: 'quit', bag: 'wiped_out' },
+  { id: 'С-21', emotion: ['tired', 'empty'], motivation: 'duty', bag: 'paddling',
+    variants: ['С-21', 'С-21.2', 'С-21.3'] },
+  { id: 'С-22', emotion: ['empty'], motivation: 'quit', bag: 'wiped_out',
+    variants: ['С-22', 'С-22.2', 'С-22.3'] },
+  { id: 'С-23', emotion: ['fear'], motivation: 'goal', bag: 'paddling',
+    variants: ['С-23', 'С-23.2', 'С-23.3'] },
+  { id: 'С-24', emotion: ['anger'], motivation: 'quit', bag: 'wiped_out',
+    variants: ['С-24', 'С-24.2', 'С-24.3'] },
+  { id: 'С-25', emotion: ['selfcrit'], motivation: 'duty', bag: 'paddling',
+    variants: ['С-25', 'С-25.2', 'С-25.3'] },
+  { id: 'С-26', emotion: ['pride'], motivation: 'ceiling', bag: 'sunbathing',
+    variants: ['С-26', 'С-26.2', 'С-26.3'] },
+  { id: 'С-28', emotion: ['calm'], motivation: 'boredom', bag: 'sunbathing',
+    variants: ['С-28', 'С-28.2', 'С-28.3'] },
+  { id: 'С-29', emotion: ['fear'], motivation: 'quit', bag: 'wiped_out',
+    variants: ['С-29', 'С-29.2', 'С-29.3'] },
 ];
 
-// С-27: good training + something hard in "Было и другое". Its bag follows motivation.
+// С-27: main choice "Скорее хорошо" + something hard in "Было и другое".
+// Its bag follows motivation.
 export const GOOD_WITH_HARD_ID = 'С-27';
+export const GOOD_WITH_HARD_VARIANTS = ['С-27', 'С-27.2', 'С-27.3'];
 
 // Part-3 heading + final line, per bag and sport group (column M of the base advice).
 // Base first, then Yana's extra final lines (I-47, approved 2026-11-16) in a
@@ -93,9 +104,9 @@ export const GOOD_WITH_HARD_ID = 'С-27';
 // In pool.json the extra lines are ids like 'С-1.2' (tools/build_pool.py).
 export const ENDING_VARIANTS = {
   catch_wave: ['С-1', 'С-1.2', 'С-1.3', 'С-1.4', 'С-1.5'],
-  sunbathing: ['С-3', 'С-3.2', 'С-3.3'],
-  paddling: ['С-2', 'С-2.2', 'С-2.3'],
-  wiped_out: ['С-4', 'С-4.2', 'С-4.3'],
+  sunbathing: ['С-3', 'С-3.2', 'С-3.3', 'С-3.4', 'С-3.5'],
+  paddling: ['С-2', 'С-2.2', 'С-2.3', 'С-2.4', 'С-2.5'],
+  wiped_out: ['С-4', 'С-4.2', 'С-4.3', 'С-4.4', 'С-4.5'],
 };
 
 // "Приём дня" is no longer part of the advice (R-38 item 7, R-40, 2026-11-16):
