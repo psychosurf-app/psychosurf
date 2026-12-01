@@ -1,12 +1,22 @@
 import { todayIso } from './format.js';
 
 // Periods shared by the diary (G-16, G-4) and the comparison (G-18): week, month or custom (V-15).
-// A period is { type: 'week' | 'month' } or { type: 'custom', from, to } with 'YYYY-MM-DD' dates.
+// The comparison also has "Всё время" (I-58, mockup G-33).
+// A period is { type: 'week' | 'month' }, { type: 'custom', from, to } with 'YYYY-MM-DD' dates,
+// or { type: 'all', from } where `from` is the first training of all.
 
 const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 
+const MONTHS_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+
 const pad = (x) => String(x).padStart(2, '0');
+
+// "22 ноября"
+export const longDate = (iso) => {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS_GENITIVE[m - 1]}`;
+};
 
 export const shortDate = (iso) => {
   const [, m, d] = iso.split('-').map(Number);
@@ -27,6 +37,9 @@ export function describePeriod(period) {
   const today = todayIso();
   if (period.type === 'week') {
     return { from: shiftIso(today, -6), to: today, title: 'Неделя', phrase: 'за неделю' };
+  }
+  if (period.type === 'all') {
+    return { from: period.from ?? today, to: today, title: 'Всё время', phrase: 'за всё время' };
   }
   if (period.type === 'custom') {
     return {

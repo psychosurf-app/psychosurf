@@ -142,7 +142,7 @@ export default function Diary({ diary, entries, onBack, onAddEntry, onOpenEntry,
                 </div>
 
                 <p className="axis-plus">↑ в плюс</p>
-                <WaveChart series={series} />
+                <WaveChart series={series} pairs={mode === 'both'} />
                 <p className="axis-minus">↓ в минус</p>
 
                 <div className="x-labels">

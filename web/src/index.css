@@ -1320,6 +1320,14 @@ h1 {
   border-radius: 2px;
 }
 
+/* Emotion and motivation point of one training in "Вместе" (I-54, G-32 v2). */
+.chart-pair {
+  stroke: #3d3f42;
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
 .chart-note {
   margin: 10px 0 0;
   font-size: 14px;
@@ -1578,6 +1586,12 @@ h1 {
   gap: 10px;
   margin-bottom: 8px;
   font-size: 19px;
+}
+
+.cmp-span {
+  margin: -4px 0 10px 32px;
+  font-size: 15px;
+  color: var(--text-soft);
 }
 
 .cmp-few {
