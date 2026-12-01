@@ -7,6 +7,9 @@ import { NOTHING_GROUPS, OPTION_BY_CODE, optionsOfKind } from '../data/options.j
 import { todayIso } from '../lib/format.js';
 import Article from './Article.jsx';
 
+// Under the open "Было и другое?" on steps 2 and 3 (I-59, Yana 2026-11-20 and 11-25).
+const SHADES_HINT = 'Главный выбор задаёт совет, а оттенки — точность графика.';
+
 // Training entry in 3 steps (decision R-27, mockups G-5, G-6, G-7, G-10 to G-12, G-14).
 // Date choice on step 1 (I-29, G-17).
 // "Ничего не чувствую" opens "Точно ничего?" (I-20, G-13 v3); motivation is asked after it anyway (V-21).
@@ -100,7 +103,7 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
         <h1 className="page-title">Как ты сейчас, сразу после тренировки?</h1>
         <p className="page-text">
           Прислушайся к себе в первые минуты. Не вспоминай всю тренировку — только то, что
-          чувствуешь на выходе.
+          чувствуешь на выходе. От этого выбора будет отталкиваться совет.
         </p>
 
         <div className="entry-bottom">
@@ -203,6 +206,7 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
         <OtherOptions
           key={tone}
           title={g.otherTitle}
+          hint={SHADES_HINT}
           options={optionsOfKind(g.other)}
           selected={emotions}
           onToggle={(c) => setEmotions(toggleIn(emotions, c))}
@@ -238,7 +242,7 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
       <button type="button" className="link-sm article-link" onClick={() => setReadingArticle('motivation')}>
         Что такое мотивация?
       </button>
-      <p className="page-text">Хочется двигаться дальше? Выбери, что ближе.</p>
+      <p className="page-text">Хочется двигаться дальше? Выбери главное — от него будет отталкиваться совет.</p>
 
       <div className="segmented" role="radiogroup">
         {[
@@ -268,6 +272,7 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
           <OtherOptions
             key={motivation}
             title={m.otherTitle}
+            hint={SHADES_HINT}
             options={optionsOfKind(m.other)}
             selected={motivationOptions}
             onToggle={(c) => setMotivationOptions(toggleIn(motivationOptions, c))}
