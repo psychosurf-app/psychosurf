@@ -27,15 +27,17 @@
 | Служба | `psychosurf.service` (systemd, автозапуск, перезапуск при сбое) |
 | Бэкапы базы | каждую ночь 03:15 UTC, `/var/backups/psychosurf`, хранятся 14 дней (`/usr/local/bin/psychosurf-backup`) |
 
-Caddy: `/api/*` → `localhost:3000`, остальное пока заглушка «Психосерф: скоро здесь».
+Caddy (`deploy/Caddyfile`): `/api/*` → `localhost:3000`, остальное — приложение из `/var/www/psychosurf`.
 
 ## Частые действия (на сервере под root)
 
-Обновить код после merge в main:
+Обновить всё после merge в main (сервер, приложение, настройки адреса):
 
 ```
-cd /opt/psychosurf/app && sudo -u psychosurf git pull && cd server && sudo -u psychosurf npm ci --omit=dev && systemctl restart psychosurf
+bash /opt/psychosurf/app/deploy/update.sh
 ```
+
+Закрытый тест: войти на сайт могут только адреса из `TESTER_EMAILS` в `.env` (через запятую; `*` — все). После правки `.env`: `systemctl restart psychosurf`.
 
 Обновить тексты советов после нового pool.json:
 
@@ -63,6 +65,7 @@ cd /opt/psychosurf/app/server && sudo -u psychosurf node --env-file=/opt/psychos
 
 - Общий предел писем с кодами (сейчас предел только на один адрес) — до публичного запуска, чтобы никто не мог разослать письма на тысячи чужих адресов.
 - Бэкапы Timeweb (копия всего сервера вне его самого) — включить до тестеров, платит Яна.
-- Сборка приложения на psychosurf.ru (`npm run build:site`) и `www`.
-- Страницы документов `/terms`, `/privacy`, `/consent`: на них ведут ссылки с экрана согласия. Когда тексты утвердят — сменить `DOCS_VERSION` в `server/src/consent.js`.
+- `www.psychosurf.ru`.
+- Перед публичным запуском: `TESTER_EMAILS=*` и убрать `X-Robots-Tag` из `deploy/Caddyfile`.
+- Тексты документов `/terms`, `/privacy`, `/consent`: сейчас заглушки в `web/public-site/`. Когда тексты утвердят — сменить `DOCS_VERSION` в `server/src/consent.js`.
 - `TESTERS_FREE=1` — закрытый тест; убрать при запуске оплаты.
