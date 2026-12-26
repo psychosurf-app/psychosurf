@@ -2,10 +2,12 @@
 // so tests can give it an in-memory one and production a real PostgreSQL.
 
 import express from 'express';
-import { requireTelegramUser } from './auth.js';
-import { getProfile } from './users.js';
+import { requireUser } from './auth.js';
+import { findOrCreateUser, getProfile } from './users.js';
+import { sendLoginCode, checkLoginCode } from './emailLogin.js';
+import { startSession, endSession } from './sessions.js';
 import * as data from './data.js';
-import { BadRequest, profileInput, diariesInput, entryInput, entryId, todayInput, adviceIdsInput } from './validate.js';
+import { BadRequest, profileInput, diariesInput, entryInput, entryId, todayInput, adviceIdsInput, emailInput, codeInput } from './validate.js';
 import { accessFor, daysBetween } from './access.js';
 import { advicePieces, dailyCard } from './pool.js';
 
@@ -13,9 +15,10 @@ import { advicePieces, dailyCard } from './pool.js';
 // allowedOrigins: addresses of the app allowed to call the server from a
 //   browser (CORS), e.g. https://psychosurf-app.github.io
 // pool: Yana's texts (pool.js), null if not loaded yet.
+// mailer: sends letters with login codes (mailer.js), null if not set up yet.
 // testersFree: closed test, everything open for everyone (R-23).
 // now: clock, replaced in tests.
-export function createApp({ db, botToken, allowedOrigins = [], pool = null, testersFree = false, now }) {
+export function createApp({ db, botToken, allowedOrigins = [], pool = null, mailer = null, testersFree = false, now = Date.now }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -48,8 +51,38 @@ export function createApp({ db, botToken, allowedOrigins = [], pool = null, test
     }
   });
 
-  // Everything below needs a person logged in through Telegram.
-  app.use('/api', requireTelegramUser({ db, botToken, now }));
+  // Login by e-mail, step 1: send a code (I-61).
+  app.post('/api/login/code', async (req, res) => {
+    const email = emailInput(req.body?.email);
+    if (!mailer) return res.status(503).json({ error: 'mail_not_set_up' });
+    let result;
+    try {
+      result = await sendLoginCode(db, mailer, email, now());
+    } catch (error) {
+      console.error(`login code not sent: ${error.code ?? error.name}`); // no address in the log
+      return res.status(502).json({ error: 'mail_failed' });
+    }
+    if (!result.ok) return res.status(429).json({ error: 'too_early', resendIn: result.resendIn });
+    res.json({ ok: true, resendIn: result.resendIn });
+  });
+
+  // Step 2: check the code. A right one logs the person in on this device.
+  app.post('/api/login/check', async (req, res) => {
+    const email = emailInput(req.body?.email);
+    const code = codeInput(req.body?.code);
+    if (!(await checkLoginCode(db, email, code, now()))) return res.status(400).json({ error: 'wrong_code' });
+    const user = await findOrCreateUser(db, 'email', email);
+    await startSession(db, res, user.id, now());
+    res.json({ ok: true, isNew: user.created });
+  });
+
+  app.post('/api/logout', async (req, res) => {
+    await endSession(db, req, res);
+    res.json({ ok: true });
+  });
+
+  // Everything below needs a logged-in person.
+  app.use('/api', requireUser({ db, botToken, now }));
 
   // Who am I: our user id is never sent, only what the screens need.
   app.get('/api/me', async (req, res) => {
@@ -87,7 +120,7 @@ export function createApp({ db, botToken, allowedOrigins = [], pool = null, test
   // today: the person's own date (their midnight decides, R-40).
   app.get('/api/advice', async (req, res) => {
     if (!pool) return res.status(503).json({ error: 'no_pool' });
-    const today = todayInput(req.query.today, now?.() ?? Date.now());
+    const today = todayInput(req.query.today, now());
     const ids = adviceIdsInput(req.query.ids);
     const ending = req.query.ending ? adviceIdsInput(req.query.ending)[0] : null;
     const access = await accessFor(db, req.userId, today, { testersFree });
@@ -97,7 +130,7 @@ export function createApp({ db, botToken, allowedOrigins = [], pool = null, test
   // Today's "Приём дня" card, or locked (R-40, V-47).
   app.get('/api/daily', async (req, res) => {
     if (!pool) return res.status(503).json({ error: 'no_pool' });
-    const today = todayInput(req.query.today, now?.() ?? Date.now());
+    const today = todayInput(req.query.today, now());
     const access = await accessFor(db, req.userId, today, { testersFree });
     if (!access.full) return res.json({ locked: true });
     const profile = await getProfile(db, req.userId);

@@ -25,6 +25,22 @@ const codes = (v, name) => {
   return [...new Set(v)];
 };
 
+// One plain address. Lower case, so Name@mail.ru and name@mail.ru are one person.
+// Commas, brackets and quotes are refused: nothing but one recipient can get through.
+export function emailInput(v) {
+  if (typeof v !== 'string') fail('email');
+  const email = v.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@<>,;:"'()[\]\\]+@[^\s@<>,;:"'()[\]\\]+\.[^\s@<>,;:"'()[\]\\.]{2,}$/.test(email)) fail('email');
+  return email;
+}
+
+// "123 456" is fine too: the letter shows the code with a space.
+export function codeInput(v) {
+  const code = typeof v === 'string' ? v.replace(/\s/g, '') : '';
+  if (!/^\d{6}$/.test(code)) fail('code: 6 digits');
+  return code;
+}
+
 export function profileInput(body) {
   if (!body || typeof body !== 'object') fail('profile: object');
   const date = (v, name) => {

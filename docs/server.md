@@ -51,8 +51,17 @@ cd /opt/psychosurf/advice && sudo -u psychosurf env GIT_SSH_COMMAND="ssh -i /opt
 systemctl stop psychosurf && sudo -u postgres pg_restore --clean --if-exists -d psychosurf /var/backups/psychosurf/psychosurf-ГГГГ-ММ-ДД.dump && systemctl start psychosurf
 ```
 
+Проверить почту для кодов (подставить свой адрес):
+
+```
+cd /opt/psychosurf/app/server && sudo -u psychosurf node --env-file=/opt/psychosurf/.env src/mailTest.js ТВОЯ@ПОЧТА
+```
+
+Настройки почты — в `.env`: `SMTP_USER`, `SMTP_PASS` (образец `server/.env.example`). Без них сервер работает, но вход по почте выключен.
+
 ## Ещё не сделано
 
+- Общий предел писем с кодами (сейчас предел только на один адрес) — до публичного запуска, чтобы никто не мог разослать письма на тысячи чужих адресов.
 - Бэкапы Timeweb (копия всего сервера вне его самого) — включить до тестеров, платит Яна.
 - Сборка приложения на psychosurf.ru и `www`.
 - `TESTERS_FREE=1` — закрытый тест; убрать при запуске оплаты.

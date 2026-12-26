@@ -1,9 +1,10 @@
-// Users: find a person by their Telegram id, create them on the first visit (R-29).
+// Users: find a person by the way they log in, create them on the first visit (R-29).
+// provider: 'email' (id = the address) or 'telegram' (id = Telegram user id).
 
-export async function findOrCreateTelegramUser(db, telegramId) {
+export async function findOrCreateUser(db, provider, providerUserId) {
   const found = await db.query(
-    "SELECT user_id FROM auth_identities WHERE provider = 'telegram' AND provider_user_id = $1",
-    [telegramId],
+    'SELECT user_id FROM auth_identities WHERE provider = $1 AND provider_user_id = $2',
+    [provider, providerUserId],
   );
   if (found.rows[0]) return { id: found.rows[0].user_id, created: false };
 
@@ -12,10 +13,10 @@ export async function findOrCreateTelegramUser(db, telegramId) {
   const created = await db.query(
     `WITH new_user AS (INSERT INTO users DEFAULT VALUES RETURNING id)
      INSERT INTO auth_identities (provider, provider_user_id, user_id)
-     SELECT 'telegram', $1, id FROM new_user
+     SELECT $1, $2, id FROM new_user
      ON CONFLICT (provider, provider_user_id) DO NOTHING
      RETURNING user_id`,
-    [telegramId],
+    [provider, providerUserId],
   );
   if (created.rows[0]) return { id: created.rows[0].user_id, created: true };
   // Lost the race: our new user row got no identity. Remove such empty rows so
@@ -25,13 +26,13 @@ export async function findOrCreateTelegramUser(db, telegramId) {
     'DELETE FROM users u WHERE NOT EXISTS (SELECT 1 FROM auth_identities a WHERE a.user_id = u.id)',
   );
   const again = await db.query(
-    "SELECT user_id FROM auth_identities WHERE provider = 'telegram' AND provider_user_id = $1",
-    [telegramId],
+    'SELECT user_id FROM auth_identities WHERE provider = $1 AND provider_user_id = $2',
+    [provider, providerUserId],
   );
   return { id: again.rows[0].user_id, created: false };
 }
 
-// What the app needs to know about the person (no Telegram data).
+// What the app needs to know about the person (no e-mail, no Telegram data).
 export async function getProfile(db, userId) {
   const { rows } = await db.query(
     `SELECT display_name, to_char(daily_start, 'YYYY-MM-DD') AS daily_start,
