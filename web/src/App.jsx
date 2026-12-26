@@ -14,6 +14,8 @@ import { showFearCard } from './lib/fearCard.js';
 import TopBar from './components/TopBar.jsx';
 import Settings from './screens/Settings.jsx';
 import About from './screens/About.jsx';
+import Documents from './screens/Documents.jsx';
+import Subscription from './screens/Subscription.jsx';
 import Install from './screens/Install.jsx';
 import { deleteEntry, loadUserData, saveDiaries, saveEntry, saveProfile } from './storage/index.js';
 import { useDaily } from './daily/index.js';
@@ -28,7 +30,7 @@ import { trackSave } from './lib/saveStatus.js';
 // Data is loaded and saved only through the storage module (R-33).
 // On the site, SiteStart shows welcome, login and consent before this, so a
 // person without sports starts at the sport choice; onLogout comes from there too.
-export default function App({ firstScreen = 'welcome', onLogout }) {
+export default function App({ firstScreen = 'welcome', onLogout, onDeleted }) {
   const [loaded, setLoaded] = useState(false);
   const [screen, setScreen] = useState(firstScreen);
   const [profile, setProfile] = useState({});
@@ -41,6 +43,8 @@ export default function App({ firstScreen = 'welcome', onLogout }) {
   const [returnTo, setReturnTo] = useState('profile');
   // Where "back" and "next" lead from the sport choice: onboarding or the profile.
   const [sportsFrom, setSportsFrom] = useState('welcome');
+  // Where "back" leads from the subscription: 'settings' or 'advice'.
+  const [subscriptionFrom, setSubscriptionFrom] = useState('settings');
   const [placeholder, setPlaceholder] = useState('');
   // Which article is open and where to return: 'redflag', 'diary', 'profile', 'training' or 'advice'.
   const [article, setArticle] = useState('burnout');
@@ -289,10 +293,19 @@ export default function App({ firstScreen = 'welcome', onLogout }) {
         onAbout={() => setScreen('about')}
         onInstall={onLogout && (() => setScreen('install'))}
         onLogout={onLogout}
+        onDeleted={onDeleted}
+        onDocuments={() => setScreen('documents')}
+        onSubscription={() => {
+          setSubscriptionFrom('settings');
+          setScreen('subscription');
+        }}
         onBack={goProfile}
       />
     );
   }
+
+  if (screen === 'documents') return <Documents onBack={() => setScreen('settings')} />;
+  if (screen === 'subscription') return <Subscription onBack={() => setScreen(subscriptionFrom)} />;
 
   if (screen === 'install') {
     return <Install onBack={() => setScreen('settings')} onDone={() => setScreen('settings')} />;
@@ -325,6 +338,10 @@ export default function App({ firstScreen = 'welcome', onLogout }) {
           today={todayIso()}
           access={currentAccess(profile, entries, todayIso())}
           onBack={() => setScreen('training')}
+          onSubscribe={onLogout && (() => {
+            setSubscriptionFrom('advice');
+            setScreen('subscription');
+          })}
           onArticle={(key) => {
             setArticle(key);
             setArticleFrom('advice');

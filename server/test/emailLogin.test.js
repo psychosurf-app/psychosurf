@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../src/app.js';
+import { accessFor } from '../src/access.js';
 import { codeMail, createMailer } from '../src/mailer.js';
 import { testDb, serve } from './helpers.js';
 
@@ -210,6 +211,49 @@ test('neither codes nor tokens are stored in the open; deleting a person ends lo
     assert.notEqual(t.token_hash, cookie.split('=')[1]);
     await s.db.query('DELETE FROM users');
     assert.equal((await s.call('GET', '/api/me', undefined, cookie)).status, 401);
+  }));
+
+test('account: trial dates, subscription opens everything, cancel keeps the paid days', () =>
+  withSite(async (s) => {
+    const { cookie } = await s.login('a@mail.ru');
+    await s.agree(cookie);
+    await s.call('PUT', '/api/profile', { dailyStart: '2026-12-26' }, cookie);
+    const account = async (today) => (await s.call('GET', `/api/account?today=${today}`, undefined, cookie)).body;
+    assert.deepEqual(await account('2026-12-26'), {
+      email: 'a@mail.ru', testersFree: false, subscription: null,
+      trial: { min: '2027-01-08', max: '2027-01-24', needTrainings: 4, trainings: 0 },
+    });
+    assert.equal((await s.call('POST', '/api/subscription/cancel', undefined, cookie)).status, 404);
+
+    s.now += 60 * DAY; // trial is over
+    assert.equal((await account('2027-02-24')).trial, null);
+    await s.db.query("INSERT INTO subscriptions (user_id, plan, paid_until) SELECT id, 'month', '2027-02-25' FROM users");
+    assert.deepEqual((await account('2027-02-24')).subscription, { plan: 'month', paidUntil: '2027-02-25', autoRenew: true });
+    assert.equal((await accessFor(s.db, (await s.db.query('SELECT id FROM users')).rows[0].id, '2027-02-25')).full, true);
+
+    // cancelling works even without consent to new documents, and twice
+    await s.db.query("UPDATE users SET consent_version = 'older'");
+    assert.equal((await s.call('POST', '/api/subscription/cancel', undefined, cookie)).status, 200);
+    assert.equal((await s.call('POST', '/api/subscription/cancel', undefined, cookie)).status, 200);
+    assert.deepEqual((await account('2027-02-25')).subscription, { plan: 'month', paidUntil: '2027-02-25', autoRenew: false });
+    assert.equal((await account('2027-02-26').catch(() => null))?.subscription ?? null, null);
+    assert.equal((await accessFor(s.db, (await s.db.query('SELECT id FROM users')).rows[0].id, '2027-02-26')).full, false);
+  }));
+
+test("deleting the account removes everything of this person and nothing of others", () =>
+  withSite(async (s) => {
+    const a = await s.login('a@mail.ru');
+    const b = await s.login('b@mail.ru');
+    await s.agree(a.cookie);
+    await s.call('PUT', '/api/diaries', [{ key: 'surf', code: 'surf', name: 'Сёрфинг', color: '#2f6fd8' }], a.cookie);
+    assert.equal((await s.call('DELETE', '/api/account', {}, a.cookie)).status, 400);
+    assert.equal((await s.call('DELETE', '/api/account', { confirm: true }, a.cookie)).status, 200);
+    const count = async (t) => (await s.db.query(`SELECT count(*)::int AS n FROM ${t}`)).rows[0].n;
+    assert.deepEqual([await count('users'), await count('sessions'), await count('login_codes'), await count('diaries')], [1, 1, 1, 0]);
+    assert.equal((await s.call('GET', '/api/me', undefined, a.cookie)).status, 401);
+    assert.equal((await s.call('GET', '/api/me', undefined, b.cookie)).status, 200);
+    s.now += 2 * MINUTE;
+    assert.equal((await s.login('a@mail.ru')).body.isNew, true);
   }));
 
 test('mailbox not set up: the rest of the server works', () =>

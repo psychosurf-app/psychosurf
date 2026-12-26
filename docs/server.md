@@ -67,5 +67,5 @@ cd /opt/psychosurf/app/server && sudo -u psychosurf node --env-file=/opt/psychos
 - Бэкапы Timeweb (копия всего сервера вне его самого) — включить до тестеров, платит Яна.
 - `www.psychosurf.ru`.
 - Перед публичным запуском: `TESTER_EMAILS=*` и убрать `X-Robots-Tag` из `deploy/Caddyfile`.
-- Тексты документов `/terms`, `/privacy`, `/consent`: сейчас заглушки в `web/public-site/`. Когда тексты утвердят — сменить `DOCS_VERSION` в `server/src/consent.js`.
+- Тексты документов `/terms`, `/privacy`, `/consent`: сейчас заглушки в `web/public-site/`. Страница `/contacts` (цена и ИП) готова, цены те же, что в `web/src/data/plans.js`. Когда тексты утвердят — сменить `DOCS_VERSION` в `server/src/consent.js`.
 - `TESTERS_FREE=1` — закрытый тест; убрать при запуске оплаты.
