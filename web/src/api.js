@@ -31,4 +31,5 @@ async function request(method, path, body) {
 }
 
 export const apiGet = (path) => request('GET', path);
+export const apiDelete = (path, body) => request('DELETE', path, body);
 export const apiPost = (path, body) => request('POST', path, body);

@@ -69,7 +69,7 @@ function LockedPart({ title }) {
 }
 
 // Invitation under the locked parts, text approved by Yana (I-46, 2026-11-07).
-function Paywall() {
+function Paywall({ onSubscribe }) {
   const [note, setNote] = useState(false);
   return (
     <div className="paywall">
@@ -78,10 +78,10 @@ function Paywall() {
         Первая часть подсказала, что происходит. Во второй и третьей — как с этим работать и куда грести дальше.
         Совет подобран спортивным психологом под твои эмоции, мотивацию и твой спорт.
       </p>
-      <button type="button" className="paywall-btn" onClick={() => setNote(true)}>
+      <button type="button" className="paywall-btn" onClick={onSubscribe ?? (() => setNote(true))}>
         Читать совет полностью
       </button>
-      {/* Payment comes in release 2 (Z-1). Until then the button only says so. */}
+      {/* On the site the button opens the subscription screen; in the test build it only says so. */}
       {note && <p className="paywall-note">Оплата появится к запуску приложения.</p>}
       <p className="paywall-free">Дневник и графики остаются бесплатными</p>
     </div>
@@ -90,7 +90,7 @@ function Paywall() {
 
 // `locked`: after the trial without a subscription (R-37): part 1 and the
 // orange block stay open, parts 2-3 are locked with Yana's invitation (I-46).
-export default function Advice({ diary, entry, pool, locked = false, onBack, onArticle }) {
+export default function Advice({ diary, entry, pool, locked = false, onBack, onArticle, onSubscribe }) {
   const [tab, setTab] = useState(0);
   const view = adviceView(entry, entry.advicePick, pool);
   const current = view.tabs[tab] ?? view.tabs[0];
@@ -128,7 +128,7 @@ export default function Advice({ diary, entry, pool, locked = false, onBack, onA
         <>
           <LockedPart title={PART_TITLES.part2} />
           <LockedPart title={view.part3Title} />
-          <Paywall />
+          <Paywall onSubscribe={onSubscribe} />
         </>
       ) : (
         <>

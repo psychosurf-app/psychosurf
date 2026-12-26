@@ -40,6 +40,12 @@ export default function Welcome({ onStart, onLogin, onHowItWorks }) {
         <p className="welcome-disclaimer">
           Психосёрф не ставит диагнозов и не заменяет консультацию специалиста.
         </p>
+        {/* The site must show the price, the documents and the contacts before login (V-63). */}
+        {onLogin && (
+          <p className="welcome-legal">
+            <a href="/contacts">Цена и контакты</a> · <a href="/terms">Соглашение</a> · <a href="/privacy">Политика</a>
+          </p>
+        )}
       </div>
     </main>
   );

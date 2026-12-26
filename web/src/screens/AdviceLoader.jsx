@@ -7,7 +7,7 @@ import { loadAdviceTexts } from '../advice/index.js';
 // Release 2: texts come from the server, which also says if parts 2-3 are
 // locked (R-37). Test build: from the bundled pool, right away.
 // Texts of the loading and error states are drafts until Yana approves (V-52).
-export default function AdviceLoader({ diary, entry, today, access, onBack, onArticle }) {
+export default function AdviceLoader({ diary, entry, today, access, onBack, onArticle, onSubscribe }) {
   const [state, setState] = useState({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
@@ -28,7 +28,7 @@ export default function AdviceLoader({ diary, entry, today, access, onBack, onAr
 
   if (state.status === 'ok') {
     return (
-      <Advice diary={diary} entry={entry} pool={state.pool} locked={state.locked} onBack={onBack} onArticle={onArticle} />
+      <Advice diary={diary} entry={entry} pool={state.pool} locked={state.locked} onBack={onBack} onArticle={onArticle} onSubscribe={onSubscribe} />
     );
   }
 

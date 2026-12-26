@@ -7,6 +7,7 @@ import { findOrCreateUser, getProfile } from './users.js';
 import { sendLoginCode, checkLoginCode } from './emailLogin.js';
 import { startSession, endSession } from './sessions.js';
 import { hasConsent, saveConsent } from './consent.js';
+import { accountInfo, cancelSubscription, deleteAccount } from './account.js';
 import * as data from './data.js';
 import { BadRequest, profileInput, diariesInput, entryInput, entryId, todayInput, adviceIdsInput, emailInput, codeInput } from './validate.js';
 import { accessFor, daysBetween } from './access.js';
@@ -102,6 +103,25 @@ export function createApp({ db, botToken, allowedOrigins = [], pool = null, mail
       return res.status(400).json({ error: 'both_needed' });
     }
     await saveConsent(db, req.userId, now());
+    res.json({ ok: true });
+  });
+
+  // Account (I-66). Before the consent check on purpose: cancelling and
+  // deleting must work even if the person does not agree to new documents.
+  app.get('/api/account', async (req, res) => {
+    const today = todayInput(req.query.today, now());
+    res.json(await accountInfo(db, req.userId, today, { testersFree }));
+  });
+
+  app.post('/api/subscription/cancel', async (req, res) => {
+    if (!(await cancelSubscription(db, req.userId, now()))) return res.status(404).json({ error: 'no_subscription' });
+    res.json({ ok: true });
+  });
+
+  app.delete('/api/account', async (req, res) => {
+    if (req.body?.confirm !== true) return res.status(400).json({ error: 'confirm_needed' });
+    await deleteAccount(db, req.userId);
+    await endSession(db, req, res);
     res.json({ ok: true });
   });
 

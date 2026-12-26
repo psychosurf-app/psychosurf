@@ -71,5 +71,5 @@ export default function SiteStart() {
   }
   if (step === 'install') return <Install onDone={goApp} onLater={goApp} />;
 
-  return <App firstScreen="sports" onLogout={logout} />;
+  return <App firstScreen="sports" onLogout={logout} onDeleted={goWelcome} />;
 }

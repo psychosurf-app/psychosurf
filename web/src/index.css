@@ -2419,3 +2419,57 @@ button.daily-card {
   font-size: 14px;
   color: var(--text-soft);
 }
+
+/* Settings of the site (I-66) */
+a.article-card {
+  text-decoration: none;
+}
+
+.settings-mail {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--hint);
+}
+
+.settings-delete {
+  display: block;
+  margin: 22px auto 0;
+  font-weight: 400;
+  color: var(--hint);
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 2px solid var(--grid);
+  border-radius: 16px;
+  font-size: 15px;
+}
+
+.plan strong {
+  font-size: 22px;
+}
+
+.plan-note {
+  margin-bottom: 0;
+}
+
+.welcome-legal {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--hint);
+}
+
+.welcome-legal a {
+  color: inherit;
+}
