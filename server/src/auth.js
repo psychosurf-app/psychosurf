@@ -1,22 +1,27 @@
-// Middleware: every /api request except /api/health must carry valid Telegram initData.
-// On success req.userId is our own user id (not the Telegram id, R-29).
+// Middleware: who is making the request. On success req.userId is our own
+// user id (not an e-mail and not a Telegram id, R-29).
+//
+// Two ways in: the login cookie of the site (sessions.js) and, while the
+// Telegram test build is alive, Telegram's signed initData.
 
 import { verifyInitData } from './telegramAuth.js';
-import { findOrCreateTelegramUser } from './users.js';
+import { findOrCreateUser } from './users.js';
+import { sessionUser } from './sessions.js';
 
-export function requireTelegramUser({ db, botToken, now }) {
+export function requireUser({ db, botToken, now }) {
   return async (req, res, next) => {
     const header = req.get('authorization') ?? '';
-    const [scheme, initData] = [header.slice(0, 4), header.slice(4)];
-    const auth = scheme === 'tma ' ? verifyInitData(initData, botToken, { now: now?.() }) : null;
-    if (!auth) return res.status(401).json({ error: 'unauthorized' });
-    try {
-      const user = await findOrCreateTelegramUser(db, auth.telegramId);
+    if (header.startsWith('tma ')) {
+      const auth = verifyInitData(header.slice(4), botToken, { now: now() });
+      if (!auth) return res.status(401).json({ error: 'unauthorized' });
+      const user = await findOrCreateUser(db, 'telegram', auth.telegramId);
       req.userId = user.id;
       req.isNewUser = user.created;
-      next();
-    } catch (error) {
-      next(error);
+      return next();
     }
+    req.userId = await sessionUser(db, req, res, now());
+    if (!req.userId) return res.status(401).json({ error: 'unauthorized' });
+    req.isNewUser = false; // a new person of the site is told so by /api/login/check
+    next();
   };
 }
