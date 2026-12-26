@@ -13,7 +13,7 @@ import { createServerAdapter } from './serverAdapter.js';
 import { loadWithMove } from './moveToServer.js';
 import { browserStore } from './browserStore.js';
 import { cloudStorage, getInitData } from '../telegram.js';
-import { API_URL, SERVER_MODE } from '../api.js';
+import { API_URL, SERVER_MODE, SITE_MODE } from '../api.js';
 import { isDemo, DEMO_DIARIES, DEMO_ENTRIES } from '../lib/demo.js';
 
 // Format version stamped on every saved record (decision R-33, rule 3).
@@ -22,6 +22,7 @@ import { isDemo, DEMO_DIARIES, DEMO_ENTRIES } from '../lib/demo.js';
 export const SCHEMA_VERSION = 1;
 
 // Where data lives:
+// - on the site psychosurf.ru: on our server, the login cookie says who it is;
 // - inside Telegram with a server address: on our server (release 2); on the
 //   first start the old diary is moved there from CloudStorage (moveToServer.js);
 // - inside Telegram without a server: Telegram CloudStorage, synced across devices;
@@ -30,6 +31,7 @@ export const SCHEMA_VERSION = 1;
 //   mixes with a real user's diary.
 function pickAdapter() {
   if (isDemo) return createMemoryAdapter({ diaries: DEMO_DIARIES, entries: DEMO_ENTRIES });
+  if (SITE_MODE) return createServerAdapter({ apiUrl: '' });
   if (SERVER_MODE) {
     const server = createServerAdapter({ apiUrl: API_URL, initData: getInitData() });
     const cloud = cloudStorage && createKeyValueAdapter(cloudStorage);

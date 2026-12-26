@@ -14,6 +14,7 @@ import { showFearCard } from './lib/fearCard.js';
 import TopBar from './components/TopBar.jsx';
 import Settings from './screens/Settings.jsx';
 import About from './screens/About.jsx';
+import Install from './screens/Install.jsx';
 import { deleteEntry, loadUserData, saveDiaries, saveEntry, saveProfile } from './storage/index.js';
 import { useDaily } from './daily/index.js';
 import { currentAccess } from './access/index.js';
@@ -25,9 +26,11 @@ import { trackSave } from './lib/saveStatus.js';
 
 // Simple screen switcher. A real router comes when there are more screens.
 // Data is loaded and saved only through the storage module (R-33).
-export default function App() {
+// On the site, SiteStart shows welcome, login and consent before this, so a
+// person without sports starts at the sport choice; onLogout comes from there too.
+export default function App({ firstScreen = 'welcome', onLogout }) {
   const [loaded, setLoaded] = useState(false);
-  const [screen, setScreen] = useState('welcome');
+  const [screen, setScreen] = useState(firstScreen);
   const [profile, setProfile] = useState({});
   const [diaries, setDiaries] = useState([]);
   const [entries, setEntries] = useState([]);
@@ -133,7 +136,7 @@ export default function App() {
       <SportChoice
         selected={diaries}
         onChange={updateDiaries}
-        onBack={goSportsBack}
+        onBack={firstScreen === 'sports' && sportsFrom === 'welcome' ? undefined : goSportsBack}
         onNext={goProfile}
       />
     );
@@ -284,9 +287,15 @@ export default function App() {
           setScreen('profile');
         }}
         onAbout={() => setScreen('about')}
+        onInstall={onLogout && (() => setScreen('install'))}
+        onLogout={onLogout}
         onBack={goProfile}
       />
     );
+  }
+
+  if (screen === 'install') {
+    return <Install onBack={() => setScreen('settings')} onDone={() => setScreen('settings')} />;
   }
 
   if (screen === 'about') {

@@ -21,6 +21,7 @@ export function requireUser({ db, botToken, now }) {
     }
     req.userId = await sessionUser(db, req, res, now());
     if (!req.userId) return res.status(401).json({ error: 'unauthorized' });
+    req.fromSite = true;
     req.isNewUser = false; // a new person of the site is told so by /api/login/check
     next();
   };

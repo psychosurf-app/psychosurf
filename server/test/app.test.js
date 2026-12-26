@@ -48,6 +48,7 @@ test('first visit creates the person, the next one finds them', async () => {
   const first = await (await s.get('/api/me', login(111))).json();
   assert.equal(first.isNew, true);
   assert.deepEqual(first.profile, { displayName: '', dailyStart: null, dailyOpened: null, settings: {} });
+  assert.equal(first.consent, false);
   const again = await (await s.get('/api/me', login(111))).json();
   assert.equal(again.isNew, false);
   await s.get('/api/me', login(222));

@@ -3,7 +3,8 @@ import TopBar from '../components/TopBar.jsx';
 import { DEFAULT_NAME, NAME_LIMIT, cleanName } from '../lib/name.js';
 
 // Settings: the name to greet by (V-18, I-26) and "О приложении" (V-8).
-export default function Settings({ displayName, onSaveName, onAbout, onBack }) {
+// onInstall and onLogout: only on the site (I-61, I-66).
+export default function Settings({ displayName, onSaveName, onAbout, onInstall, onLogout, onBack }) {
   const [value, setValue] = useState(displayName ?? '');
   const changed = cleanName(value) !== (displayName ?? '');
 
@@ -38,12 +39,26 @@ export default function Settings({ displayName, onSaveName, onAbout, onBack }) {
         </button>
       </section>
 
+      {onInstall && (
+        <button type="button" className="article-card settings-row" onClick={onInstall}>
+          <span className="article-card-title">Как добавить на экран «Домой»</span>
+          <span className="row-arrow" aria-hidden="true">
+            ›
+          </span>
+        </button>
+      )}
+
       <button type="button" className="article-card settings-row" onClick={onAbout}>
         <span className="article-card-title">О приложении</span>
         <span className="row-arrow" aria-hidden="true">
           ›
         </span>
       </button>
+      {onLogout && (
+        <button type="button" className="btn-link" onClick={onLogout}>
+          Выйти
+        </button>
+      )}
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { requireUser } from './auth.js';
 import { findOrCreateUser, getProfile } from './users.js';
 import { sendLoginCode, checkLoginCode } from './emailLogin.js';
 import { startSession, endSession } from './sessions.js';
+import { hasConsent, saveConsent } from './consent.js';
 import * as data from './data.js';
 import { BadRequest, profileInput, diariesInput, entryInput, entryId, todayInput, adviceIdsInput, emailInput, codeInput } from './validate.js';
 import { accessFor, daysBetween } from './access.js';
@@ -86,7 +87,29 @@ export function createApp({ db, botToken, allowedOrigins = [], pool = null, mail
 
   // Who am I: our user id is never sent, only what the screens need.
   app.get('/api/me', async (req, res) => {
-    res.json({ isNew: req.isNewUser, profile: await getProfile(db, req.userId) });
+    res.json({
+      isNew: req.isNewUser,
+      consent: await hasConsent(db, req.userId),
+      profile: await getProfile(db, req.userId),
+    });
+  });
+
+  // Both boxes of the consent screen must be ticked (I-61).
+  app.post('/api/consent', async (req, res) => {
+    if (req.body?.terms !== true || req.body?.records !== true) {
+      return res.status(400).json({ error: 'both_needed' });
+    }
+    await saveConsent(db, req.userId, now());
+    res.json({ ok: true });
+  });
+
+  // On the site nothing below works without consent. (The Telegram test build
+  // has no consent screen and will be switched off.)
+  app.use('/api', async (req, res, next) => {
+    if (req.fromSite && !(await hasConsent(db, req.userId))) {
+      return res.status(403).json({ error: 'consent_needed' });
+    }
+    next();
   });
 
   // Diary data, same shapes as the app's storage adapter (R-33).
