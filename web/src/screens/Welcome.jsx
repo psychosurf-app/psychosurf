@@ -3,7 +3,8 @@ import raccoonPeek from '../assets/raccoon-peek.png';
 import WaveDecor from '../components/WaveDecor.jsx';
 
 // Welcome screen, mockup G-2 v2 (idea I-10).
-export default function Welcome({ onStart, onHowItWorks }) {
+// onLogin: only on the site, a second button for people who already have a diary (G-36 v2).
+export default function Welcome({ onStart, onLogin, onHowItWorks }) {
   return (
     <main className="screen welcome">
       <img className="welcome-logo" src={logo} alt="Психосёрф" />
@@ -27,6 +28,11 @@ export default function Welcome({ onStart, onHowItWorks }) {
         <button type="button" className="btn-primary" onClick={onStart}>
           Начать дневник
         </button>
+        {onLogin && (
+          <button type="button" className="btn-outline" onClick={onLogin}>
+            Войти в мой дневник
+          </button>
+        )}
         <button type="button" className="btn-link" onClick={onHowItWorks}>
           Как это работает
         </button>

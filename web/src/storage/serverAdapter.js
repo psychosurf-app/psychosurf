@@ -1,8 +1,8 @@
 // Stores data on our server (release 2, step 3). Same five functions as the
 // other adapters, so screens don't change (R-33).
 //
-// Every request carries Telegram's signed initData; the server checks it and
-// knows who the person is (server/src/telegramAuth.js). No passwords.
+// Who the person is: on the site, the browser adds the login cookie itself; in
+// Telegram, every request carries Telegram's signed initData. No passwords.
 
 export function createServerAdapter({ apiUrl, initData, fetchImpl = fetch }) {
   const base = apiUrl.replace(/\/$/, '');
@@ -11,7 +11,7 @@ export function createServerAdapter({ apiUrl, initData, fetchImpl = fetch }) {
     const res = await fetchImpl(`${base}${path}`, {
       method,
       headers: {
-        authorization: `tma ${initData}`,
+        ...(initData ? { authorization: `tma ${initData}` } : {}),
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),

@@ -30,6 +30,7 @@ async function withSite(fn, { mail = true } = {}) {
   };
   s.ask = (email) => s.call('POST', '/api/login/code', { email });
   s.check = (email, code) => s.call('POST', '/api/login/check', { email, code });
+  s.agree = (cookie) => s.call('POST', '/api/consent', { terms: true, records: true }, cookie);
   s.last = () => s.letters.at(-1).code;
   s.login = async (email) => {
     assert.equal((await s.ask(email)).status, 200);
@@ -53,6 +54,7 @@ test('code from the letter logs in, the cookie opens the diary', () =>
     assert.match(r.set, /HttpOnly/i);
     assert.match(r.set, /Secure/i);
     assert.match(r.set, /SameSite=Lax/i);
+    await s.agree(r.cookie);
     assert.equal((await s.call('GET', '/api/data', undefined, r.cookie)).status, 200);
     assert.equal((await s.call('GET', '/api/data')).status, 401);
     assert.equal((await s.call('GET', '/api/data', undefined, 'psychosurf_session=made-up')).status, 401);
@@ -61,6 +63,7 @@ test('code from the letter logs in, the cookie opens the diary', () =>
 test('same address on another device: same diary; another address: another one', () =>
   withSite(async (s) => {
     const phone = await s.login('liza@mail.ru');
+    await s.agree(phone.cookie);
     await s.call('PUT', '/api/profile', { displayName: 'Лиза' }, phone.cookie);
     s.now += 2 * MINUTE;
     const laptop = await s.login('LIZA@mail.ru');
@@ -68,6 +71,26 @@ test('same address on another device: same diary; another address: another one',
     assert.equal((await s.call('GET', '/api/me', undefined, laptop.cookie)).body.profile.displayName, 'Лиза');
     const yana = await s.login('yana@mail.ru');
     assert.equal((await s.call('GET', '/api/me', undefined, yana.cookie)).body.profile.displayName, '');
+  }));
+
+test('without both consents nothing is stored or shown', () =>
+  withSite(async (s) => {
+    const { cookie } = await s.login('a@mail.ru');
+    assert.equal((await s.call('GET', '/api/me', undefined, cookie)).body.consent, false);
+    assert.equal((await s.call('GET', '/api/data', undefined, cookie)).status, 403);
+    assert.equal((await s.call('PUT', '/api/profile', { displayName: 'Я' }, cookie)).status, 403);
+    assert.equal((await s.call('POST', '/api/consent', { terms: true }, cookie)).status, 400);
+    assert.equal((await s.call('GET', '/api/data', undefined, cookie)).status, 403);
+    assert.equal((await s.agree()).status, 401);
+    assert.equal((await s.agree(cookie)).status, 200);
+    assert.equal((await s.call('GET', '/api/me', undefined, cookie)).body.consent, true);
+    assert.equal((await s.call('GET', '/api/data', undefined, cookie)).status, 200);
+    const { rows: [u] } = await s.db.query('SELECT consent_at, consent_version FROM users');
+    assert.equal(new Date(u.consent_at).getTime(), START);
+    assert.ok(u.consent_version);
+    // new version of the documents: asked again
+    await s.db.query("UPDATE users SET consent_version = 'older'");
+    assert.equal((await s.call('GET', '/api/data', undefined, cookie)).status, 403);
   }));
 
 test('a code works once, and "123 456" with a space is fine', () =>

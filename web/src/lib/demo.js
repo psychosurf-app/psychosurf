@@ -3,7 +3,8 @@ import { optionsOfKind } from '../data/options.js';
 // Demo data for checking screens. Open the app with ?demo in the address to use it.
 // Mirrors the example on mockup G-9: surfing, padel, hobby-horsing.
 
-export const isDemo = new URLSearchParams(window.location.search).has('demo');
+// Not on the real site: there a person has a login and a real diary.
+export const isDemo = import.meta.env?.VITE_SITE !== '1' && new URLSearchParams(window.location.search).has('demo');
 
 export const DEMO_DIARIES = [
   { key: 'surfing', code: 'surfing', name: 'Сёрфинг', color: '#076a65' },

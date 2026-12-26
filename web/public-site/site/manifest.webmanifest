@@ -1,0 +1,17 @@
+{
+  "name": "Психосёрф",
+  "short_name": "Психосёрф",
+  "description": "Дневник эмоций и мотивации в спорте",
+  "lang": "ru",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#c4c7ca",
+  "theme_color": "#c4c7ca",
+  "icons": [
+    { "src": "/site/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/site/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/site/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
