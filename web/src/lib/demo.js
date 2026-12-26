@@ -7,9 +7,9 @@ import { optionsOfKind } from '../data/options.js';
 export const isDemo = import.meta.env?.VITE_SITE !== '1' && new URLSearchParams(window.location.search).has('demo');
 
 export const DEMO_DIARIES = [
-  { key: 'surfing', code: 'surfing', name: 'Сёрфинг', color: '#076a65' },
-  { key: 'padel', code: 'padel', name: 'Падел', color: '#e0602b' },
-  { key: 'hobby_horsing', code: 'hobby_horsing', name: 'Хобби-хорсинг', color: '#6a5ae0' },
+  { key: 'surfing', code: 'surfing', name: 'Сёрфинг', color: '#2f6fd8' },
+  { key: 'padel', code: 'padel', name: 'Падел', color: '#c4307c' },
+  { key: 'hobby_horsing', code: 'hobby_horsing', name: 'Хобби-хорсинг', color: '#c48a0c' },
 ];
 
 // Small seeded random generator so the demo looks the same every time.

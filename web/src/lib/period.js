@@ -1,11 +1,10 @@
 import { todayIso } from './format.js';
 
-// Periods shared by the diary (G-16, G-4) and the comparison (G-18): week, month or custom (V-15).
-// The comparison also has "Всё время" (I-58, mockup G-33).
-// A period is { type: 'week' | 'month' }, { type: 'custom', from, to } with 'YYYY-MM-DD' dates,
+// Periods shared by the diary (G-16, G-4) and the comparison (G-18): the last 7 or 30 days,
+// today included, or custom dates (V-15, I-62). The comparison also has "Всё время" (I-58, G-33).
+// A period is { type: 'd7' | 'd30' }, { type: 'custom', from, to } with 'YYYY-MM-DD' dates,
 // or { type: 'all', from } where `from` is the first training of all.
 
-const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 
 const MONTHS_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -29,15 +28,14 @@ export function shiftIso(iso, days) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+export const isIsoDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
 // Whole days between two dates.
 export const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
-// First and last day of a period, title ("Октябрь") and phrase ("за месяц").
+// First and last day of a period, title ("30 дней") and phrase ("за 30 дней").
 export function describePeriod(period) {
   const today = todayIso();
-  if (period.type === 'week') {
-    return { from: shiftIso(today, -6), to: today, title: 'Неделя', phrase: 'за неделю' };
-  }
   if (period.type === 'all') {
     return { from: period.from ?? today, to: today, title: 'Всё время', phrase: 'за всё время' };
   }
@@ -49,14 +47,8 @@ export function describePeriod(period) {
       phrase: `с ${shortDate(period.from)} по ${shortDate(period.to)}`,
     };
   }
-  const [y, m] = today.split('-').map(Number);
-  const lastDay = new Date(y, m, 0).getDate();
-  return {
-    from: `${y}-${pad(m)}-01`,
-    to: `${y}-${pad(m)}-${pad(lastDay)}`,
-    title: MONTHS[m - 1],
-    phrase: 'за месяц',
-  };
+  const days = period.type === 'd7' ? 7 : 30;
+  return { from: shiftIso(today, 1 - days), to: today, title: `${days} дней`, phrase: `за ${days} дней` };
 }
 
 export const inRange = (entries, { from, to }) =>

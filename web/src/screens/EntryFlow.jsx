@@ -13,7 +13,7 @@ const SHADES_HINT = 'Главный выбор задаёт совет, а от�
 // Training entry in 3 steps (decision R-27, mockups G-5, G-6, G-7, G-10 to G-12, G-14).
 // Date choice on step 1 (I-29, G-17).
 // "Ничего не чувствую" opens "Точно ничего?" (I-20, G-13 v3); motivation is asked after it anyway (V-21).
-// Step 2 needs at least one emotion, step 3 at least one motivation option (V-23).
+// Steps 2 and 3 need at least one option of the main choice, "Было и другое" alone is not enough (V-23, V-66).
 
 const EMOTION_GROUPS = {
   good: { main: 'E+', other: 'E-', mainTitle: 'Приятное', otherTitle: 'Непростое' },
@@ -31,6 +31,10 @@ const isNothingOnly = (code) => Boolean(OPTION_BY_CODE[code]?.nothingOnly);
 // only "quiet calm" options chosen → "Скорее хорошо", anything else → "Скорее непросто".
 const toneFromNearEmotions = (codes) =>
   codes.every((c) => OPTION_BY_CODE[c]?.kind === 'E+') ? 'good' : 'hard';
+
+const MAIN_HINT = 'Отметь хотя бы одно в главном';
+
+const hasMain = (kind, selected) => optionsOfKind(kind).some((o) => selected.includes(o.code));
 
 const toggleIn = (list, code) =>
   list.includes(code) ? list.filter((c) => c !== code) : [...list, code];
@@ -100,7 +104,10 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
       <main className="screen entry">
         <StepHeader sportName={diary.name} step={1} onBack={onCancel} />
         <DateChip value={trainingDate} onClick={() => setDateOpen(true)} />
-        <h1 className="page-title">Как ты сейчас, сразу после тренировки?</h1>
+        <h1 className="page-title">
+          {/* A past date: ask about then, not about now (I-65 item 4). */}
+          {trainingDate === todayIso() ? 'Как ты сейчас, сразу после тренировки?' : 'Как было сразу после тренировки?'}
+        </h1>
         <p className="page-text">
           Прислушайся к себе в первые минуты. Не вспоминай всю тренировку — только то, что
           чувствуешь на выходе. От этого выбора будет отталкиваться совет.
@@ -186,6 +193,7 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
   if (step === 2) {
     const g = EMOTION_GROUPS[tone];
     const count = emotions.length;
+    const ready = hasMain(g.main, emotions);
     return (
       <main className="screen entry">
         <StepHeader sportName={diary.name} step={2} onBack={() => setStep(1)} />
@@ -215,15 +223,15 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
 
         <div className="entry-bottom">
           <img className="raccoon-peek" src={raccoonPeek} alt="" />
-          {/* At least one emotion is required (V-23). */}
           <button
             type="button"
             className="btn-primary"
-            disabled={count === 0}
+            disabled={!ready}
             onClick={() => setStep(3)}
           >
             {count > 0 ? `Дальше · выбрано ${count}` : 'Дальше'}
           </button>
+          {!ready && <p className="main-hint">{MAIN_HINT}</p>}
         </div>
       </main>
     );
@@ -231,6 +239,7 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
 
   // Step 3 — motivation, required choice (G-7, G-12).
   const m = motivation ? MOTIVATION_GROUPS[motivation] : null;
+  const motivationReady = Boolean(m) && hasMain(m.main, motivationOptions);
   return (
     <main className="screen entry">
       <StepHeader
@@ -283,15 +292,15 @@ export default function EntryFlow({ diary, diaryEntries, initial, onCancel, onSa
 
       <div className="entry-bottom">
         <img className="raccoon-peek raccoon-left" src={raccoonPeek} alt="" />
-        {/* Motivation side and at least one motivation option are required (V-23). */}
         <button
           type="button"
           className="btn-primary"
-          disabled={!motivation || motivationOptions.length === 0}
+          disabled={!motivationReady}
           onClick={save}
         >
           Сохранить запись
         </button>
+        {m && !motivationReady && <p className="main-hint">{MAIN_HINT}</p>}
       </div>
     </main>
   );

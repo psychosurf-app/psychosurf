@@ -14,6 +14,7 @@ import { loadWithMove } from './moveToServer.js';
 import { browserStore } from './browserStore.js';
 import { cloudStorage, getInitData } from '../telegram.js';
 import { API_URL, SERVER_MODE, SITE_MODE } from '../api.js';
+import { currentColor } from '../data/sports.js';
 import { isDemo, DEMO_DIARIES, DEMO_ENTRIES } from '../lib/demo.js';
 
 // Format version stamped on every saved record (decision R-33, rule 3).
@@ -55,7 +56,7 @@ export async function loadUserData() {
   const { profile, diaries, entries } = await adapter.load();
   return {
     profile: upgrade(profile ?? {}),
-    diaries: diaries.map(upgrade),
+    diaries: diaries.map(upgrade).map((d) => ({ ...d, color: currentColor(d.color) })),
     entries: entries.map(upgrade),
   };
 }

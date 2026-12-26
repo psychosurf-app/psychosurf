@@ -1376,7 +1376,8 @@ h1 {
 
 .row-date {
   flex: none;
-  width: 58px;
+  min-width: 58px;
+  white-space: nowrap;
   font-size: 17px;
   font-weight: 800;
 }
@@ -1598,38 +1599,6 @@ h1 {
   margin-left: auto;
   font-size: 13px;
   color: var(--text-soft);
-}
-
-.cmp-bar-row {
-  display: grid;
-  grid-template-columns: 82px 1fr 64px;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  font-size: 14px;
-}
-
-.cmp-bar-label {
-  line-height: 1.2;
-  color: var(--text-soft);
-}
-
-.cmp-bar-track {
-  height: 10px;
-  border-radius: 5px;
-  background: #d4d6d9;
-  overflow: hidden;
-}
-
-.cmp-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-}
-
-.cmp-bar-value {
-  text-align: right;
-  font-weight: 800;
 }
 
 .cmp-legend {
@@ -2407,4 +2376,46 @@ button.daily-card {
   .login .start-raccoon {
     display: none;
   }
+}
+
+/* Yana's December changes (V-66, I-63, I-65) */
+.main-hint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--hint);
+}
+
+.row-bag-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+}
+
+.split {
+  display: block;
+  margin-top: 10px;
+}
+
+.split-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.split-track {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.split-words {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-soft);
 }

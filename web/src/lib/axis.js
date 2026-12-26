@@ -17,3 +17,10 @@ export function axisLabelIndexes(n) {
   idx.push(n - 1);
   return idx;
 }
+
+// What "up" and "down" mean, for the chart mode (I-65 item 2). Same in the diary and the comparison.
+export const AXIS_WORDS = {
+  emotions: { up: 'хорошо', down: 'непросто' },
+  motivation: { up: 'тянет', down: 'не тянет' },
+  both: { up: 'в плюс', down: 'в минус' },
+};
