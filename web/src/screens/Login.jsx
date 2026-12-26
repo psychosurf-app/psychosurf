@@ -14,11 +14,13 @@ const ERRORS = {
   mail: 'Не получилось отправить письмо. Попробуй ещё раз.',
   offline: 'Нет связи. Проверь интернет-соединение и попробуй ещё раз.',
   limit: 'На эту почту сегодня ушло слишком много кодов. Попробуй завтра.',
+  closed: 'Сейчас идёт закрытый тест, вход открыт только тестерам. Скоро откроемся для всех.',
   code: 'Код не подошёл. Проверь цифры или получи новый.',
 };
 
 function sendError(error) {
   if (error.status === 400) return ERRORS.email;
+  if (error.data?.error === 'closed_test') return ERRORS.closed;
   if (error.status === undefined) return ERRORS.offline;
   return ERRORS.mail;
 }

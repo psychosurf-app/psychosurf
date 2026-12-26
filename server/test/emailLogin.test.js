@@ -9,7 +9,7 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
 // Runs a test with its own database, a clock we can move and a fake mailbox.
-async function withSite(fn, { mail = true } = {}) {
+async function withSite(fn, { mail = true, testerEmails = null } = {}) {
   const db = await testDb();
   const s = { db, now: START, letters: [], mailBroken: false };
   const mailer = mail && {
@@ -18,7 +18,7 @@ async function withSite(fn, { mail = true } = {}) {
       s.letters.push({ to, code });
     },
   };
-  const srv = await serve(createApp({ db, botToken: 'x', mailer: mailer || null, now: () => s.now }));
+  const srv = await serve(createApp({ db, botToken: 'x', mailer: mailer || null, testerEmails, now: () => s.now }));
   s.call = async (method, path, body, cookie) => {
     const res = await fetch(`${srv.url}${path}`, {
       method,
@@ -218,6 +218,16 @@ test('mailbox not set up: the rest of the server works', () =>
     assert.equal((await s.ask('a@mail.ru')).status, 503);
     assert.equal((await s.call('GET', '/api/health')).status, 200);
   }, { mail: false }));
+
+test('closed test: only the listed addresses get a code', () =>
+  withSite(async (s) => {
+    const r = await s.ask('stranger@mail.ru');
+    assert.equal(r.status, 403);
+    assert.equal(r.body.error, 'closed_test');
+    const { rows } = await s.db.query('SELECT 1 FROM login_codes');
+    assert.equal(rows.length, 0); // nothing about strangers is kept
+    assert.equal((await s.ask('Yana@mail.ru')).status, 200);
+  }, { testerEmails: ['yana@mail.ru'] }));
 
 test('the letter holds the code', () => {
   const mail = codeMail('012345');

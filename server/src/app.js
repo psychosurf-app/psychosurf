@@ -17,9 +17,10 @@ import { advicePieces, dailyCard } from './pool.js';
 //   browser (CORS), e.g. https://psychosurf-app.github.io
 // pool: Yana's texts (pool.js), null if not loaded yet.
 // mailer: sends letters with login codes (mailer.js), null if not set up yet.
+// testerEmails: closed test, only these addresses may log in on the site; null = everyone.
 // testersFree: closed test, everything open for everyone (R-23).
 // now: clock, replaced in tests.
-export function createApp({ db, botToken, allowedOrigins = [], pool = null, mailer = null, testersFree = false, now = Date.now }) {
+export function createApp({ db, botToken, allowedOrigins = [], pool = null, mailer = null, testerEmails = null, testersFree = false, now = Date.now }) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -55,6 +56,7 @@ export function createApp({ db, botToken, allowedOrigins = [], pool = null, mail
   // Login by e-mail, step 1: send a code (I-61).
   app.post('/api/login/code', async (req, res) => {
     const email = emailInput(req.body?.email);
+    if (testerEmails && !testerEmails.includes(email)) return res.status(403).json({ error: 'closed_test' });
     if (!mailer) return res.status(503).json({ error: 'mail_not_set_up' });
     let result;
     try {

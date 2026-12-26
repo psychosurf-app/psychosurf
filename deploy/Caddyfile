@@ -1,0 +1,29 @@
+# Web server of psychosurf.ru. Installed by deploy/update.sh to /etc/caddy/Caddyfile.
+# Caddy gets and renews the HTTPS certificate by itself.
+psychosurf.ru {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		# Closed test: search engines stay out. Remove this line at the public launch.
+		X-Robots-Tag noindex
+	}
+
+	handle /api/* {
+		reverse_proxy localhost:3000
+	}
+
+	handle {
+		root * /var/www/psychosurf
+		# Files in assets/ get a new name with every build, so they may be kept forever;
+		# everything else is asked for again, so an update is seen at once.
+		@built path /assets/*
+		header @built Cache-Control "public, max-age=31536000, immutable"
+		@rest not path /assets/*
+		header @rest Cache-Control no-cache
+		try_files {path} {path}.html
+		file_server
+	}
+}
