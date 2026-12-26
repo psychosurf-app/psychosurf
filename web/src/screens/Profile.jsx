@@ -98,9 +98,9 @@ export default function Profile({
         <img className="raccoon-peek" src={raccoonPeek} alt="" />
         <button type="button" className="compare-card" onClick={onCompare}>
           <svg viewBox="0 0 56 28" width="56" height="28" aria-hidden="true">
-            <path d="M2 14c9-14 17 14 26 0s17-14 26 0" fill="none" stroke="#9c8cf0" strokeWidth="3" strokeLinecap="round" />
-            <path d="M2 18c9-14 17 10 26-2s17-8 26 2" fill="none" stroke="#3cc4b4" strokeWidth="3" strokeLinecap="round" />
-            <path d="M2 10c9 14 17-10 26 2s17 10 26-2" fill="none" stroke="#f08a5d" strokeWidth="3" strokeLinecap="round" />
+            <path d="M2 14c9-14 17 14 26 0s17-14 26 0" fill="none" stroke="#e67ab2" strokeWidth="3" strokeLinecap="round" />
+            <path d="M2 18c9-14 17 10 26-2s17-8 26 2" fill="none" stroke="#6fa0f2" strokeWidth="3" strokeLinecap="round" />
+            <path d="M2 10c9 14 17-10 26 2s17 10 26-2" fill="none" stroke="#e0ab3c" strokeWidth="3" strokeLinecap="round" />
           </svg>
           <span className="compare-text">
             <span className="compare-title">Сравнить виды спорта</span>

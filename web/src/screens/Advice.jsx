@@ -6,7 +6,7 @@ import { adviceView, PART_TITLES, ARTICLE_TITLES } from '../advice/view.js';
 
 // Advice of one training, mockup G-23 v1 (I-36), test build with advice only (R-39).
 // Header "Тренировка [дата]" + "Спорт · «мешочек»", the line from I-50,
-// three parts, final line. Two advices: switch "Совет 1 / Совет 2" for parts 1-2 (R-38).
+// three parts, final line. Two advices: switch with the names of the two states for parts 1-2 (R-38, I-65 item 5).
 
 const MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
@@ -115,7 +115,7 @@ export default function Advice({ diary, entry, pool, locked = false, onBack, onA
         <div className="segmented">
           {view.tabs.map((t, i) => (
             <button key={t.key} type="button" className={i === tab ? 'on' : ''} onClick={() => setTab(i)}>
-              Совет {i + 1}
+              {t.groupName ?? `Совет ${i + 1}`}
             </button>
           ))}
         </div>

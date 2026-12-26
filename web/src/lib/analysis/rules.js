@@ -15,6 +15,11 @@ export const motivationPlus = (e) => e.motivation === 'forward';
 // "More often" = ahead by at least one training. A tie is not "more often" (V-28, q.3).
 export const moreOften = (a, b) => a > b;
 
+// D-13, A-10: motivation pulls forward on every training of the period, while
+// emotions were in minus at least once; at least 2 trainings (V-67).
+export const steadyMotivation = (list) =>
+  list.length >= 2 && list.every(motivationPlus) && list.some((e) => e.tone === 'hard');
+
 // Zone of a group of trainings: 'plus', 'minus' or null on a tie.
 function zone(list, isPlus) {
   const plus = list.filter(isPlus).length;

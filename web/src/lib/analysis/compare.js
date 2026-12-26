@@ -1,7 +1,7 @@
 import { COMPARE_PHRASES } from '../../data/comparePhrases.js';
 import { bagOf } from '../bags.js';
 import { pickVariant, fillPhrase } from './phrases.js';
-import { addSupport, emotionPlus, isNumb, moreOften, withEmotions, zoneShift } from './rules.js';
+import { addSupport, emotionPlus, isNumb, moreOften, steadyMotivation, withEmotions, zoneShift } from './rules.js';
 
 // "Коротко" card on the sport comparison screen (idea I-31).
 // Phrases are Yana's approved texts, chosen by fixed rules. No AI (R-8, V-16).
@@ -52,7 +52,7 @@ export function compareSummary(rows, totalSports) {
       id: id.startsWith('A-7') ? 'A-7' : id,
       sportKey: row?.diary.key ?? null,
       heavy: ['A-5', 'A-2', 'A-7-worse'].includes(id),
-      support: ['A-1', 'A-7-better'].includes(id),
+      support: ['A-1', 'A-7-better', 'A-10'].includes(id),
       text: fillPhrase(pickVariant(variants, seed), { sport: row?.diary.name, k, n }),
     };
   };
@@ -66,7 +66,7 @@ export function compareSummary(rows, totalSports) {
   const counted = active.filter((r) => r.stats.total >= 2);
 
   // Candidates in Yana's order of importance:
-  // A-5 → A-3 / A-4 → A-7 → A-1 → A-2 → A-6 → A-8 (last).
+  // A-5 → A-3 / A-4 → A-10 → A-7 → A-1 → A-2 → A-6 → A-8 (last).
   const candidates = [];
 
   for (const r of counted) {
@@ -77,6 +77,9 @@ export function compareSummary(rows, totalSports) {
     const { ePlus, eMinus, mPlus, mMinus, total, emoTotal } = r.stats;
     if (moreOften(eMinus, ePlus) && moreOften(mPlus, mMinus)) candidates.push(phrase('A-3', r, mPlus, total));
     if (moreOften(ePlus, eMinus) && moreOften(mMinus, mPlus)) candidates.push(phrase('A-4', r, ePlus, emoTotal));
+  }
+  for (const r of counted) {
+    if (steadyMotivation(r.list)) candidates.push(phrase('A-10', r));
   }
   for (const r of counted) {
     const shift = emotionShift(r.list);
@@ -110,7 +113,7 @@ export function compareSummary(rows, totalSports) {
     usedSports.add(c.sportKey);
   }
 
-  // Rule 2: after a heavy phrase, if possible, a support (A-1 or A-7 "better").
+  // Rule 2: after a heavy phrase, if possible, a support (A-1, A-10 or A-7 "better").
   const withSupport = addSupport(chosen, candidates, limit, (c) => !usedSports.has(c.sportKey));
   chosen.splice(0, chosen.length, ...withSupport);
 

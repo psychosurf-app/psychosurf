@@ -37,7 +37,7 @@ function DailySheet({ card, onClose }) {
         <button type="button" className="btn-primary" onClick={onClose}>
           {quote ? 'Вдохновляет! Беру с собой' : 'Попробую!'}
         </button>
-        <p className="daily-next">{quote ? 'Завтра — новый приём' : 'Новый приём — завтра'}</p>
+        <p className="daily-next">Завтра — новый приём</p>
       </div>
     </div>
   );

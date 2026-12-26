@@ -5,11 +5,13 @@ import PeriodChips from '../components/PeriodChips.jsx';
 import { useTelegramBackButton } from '../telegram.js';
 import { emotionPoint, motivationPoint, sortEntries } from '../lib/points.js';
 import { daysBetween, describePeriod, inRange, shortDate } from '../lib/period.js';
+import { usePeriod } from '../lib/usePeriod.js';
+import { AXIS_WORDS } from '../lib/axis.js';
 import { trainingXs, trainingAxisLabels, sportSpan } from '../lib/byTraining.js';
 import { todayIso } from '../lib/format.js';
 import { compareSummary, sportStats } from '../lib/analysis/compare.js';
 
-// Sport comparison, mockup G-18 v1, with the "Коротко" card from Yana's phrases A-1 — A-9 (I-31).
+// Sport comparison, mockup G-18 v1, with the "Коротко" card from Yana's phrases A-1 — A-10 (I-31).
 // A sport with exactly one training in the period is marked "мало записей" (V-28, q.2).
 // "Всё время" and "По датам / По тренировкам" (I-58, mockup G-33): by training,
 // every line starts at the left with the sport's own 1st training, so sports
@@ -24,18 +26,20 @@ const edgeStyle = (at) =>
       ? { left: 'auto', right: 0, transform: 'none' }
       : { left: `${at * 100}%` };
 
-function Bar({ label, value, total, color }) {
+// One full-width bar: bright = plus, pale = minus, grey = "ничего не чувствую" (I-63).
+function SplitBar({ label, color, plus, minus, numb = 0, words }) {
+  const part = (n, style) => n > 0 && <span style={{ flexGrow: n, ...style }} />;
   return (
-    <div className="cmp-bar-row">
-      <span className="cmp-bar-label">{label}</span>
-      <span className="cmp-bar-track">
-        <span
-          className="cmp-bar-fill"
-          style={{ width: `${total ? (value / total) * 100 : 0}%`, background: color }}
-        />
+    <div className="split">
+      <span className="split-label">{label}</span>
+      <span className="split-track" aria-hidden="true">
+        {part(plus, { background: color })}
+        {part(minus, { background: color, opacity: 0.28 })}
+        {part(numb, { background: '#9aa0a5' })}
       </span>
-      <span className="cmp-bar-value">
-        {value} из {total}
+      <span className="split-words">
+        {words[0]} {plus} · {words[1]} {minus}
+        {numb > 0 && ` · ${numb} ничего не чувствую`}
       </span>
     </div>
   );
@@ -43,7 +47,7 @@ function Bar({ label, value, total, color }) {
 
 export default function Compare({ diaries, entries, onBack }) {
   const telegramHandlesBack = useTelegramBackButton(onBack);
-  const [period, setPeriod] = useState({ type: 'month' });
+  const [period, setPeriod] = usePeriod('compare');
   const [mode, setMode] = useState('emotions');
   const [axis, setAxis] = useState(null); // null = default for the period
 
@@ -105,7 +109,7 @@ export default function Compare({ diaries, entries, onBack }) {
       />
 
       <section className="chart-card">
-        <h2 className="cmp-card-title">{range.title} · сколько тренировок в плюс</h2>
+        <h2 className="cmp-card-title">{range.title} · эмоции и мотивация после тренировок</h2>
         {rows.map((r) => (
           <div key={r.diary.key} className="cmp-sport">
             <div className="cmp-sport-head">
@@ -120,13 +124,30 @@ export default function Compare({ diaries, entries, onBack }) {
               <p className="chart-empty">За этот период тренировок нет.</p>
             ) : (
               <>
-                {/* "Nothing" entries don't count for emotions (V-28, q.1). */}
-                <Bar label="Эмоции в плюс" value={r.stats.ePlus} total={r.stats.emoTotal} color={r.diary.color} />
-                <Bar label="Тянет вперёд" value={r.stats.mPlus} total={r.stats.total} color={r.diary.color} />
+                <SplitBar
+                  label="Эмоции"
+                  color={r.diary.color}
+                  plus={r.stats.ePlus}
+                  minus={r.stats.eMinus}
+                  numb={r.stats.total - r.stats.emoTotal}
+                  words={['хорошо', 'непросто']}
+                />
+                <SplitBar
+                  label="Мотивация"
+                  color={r.diary.color}
+                  plus={r.stats.mPlus}
+                  minus={r.stats.mMinus}
+                  words={['тянет', 'не тянет']}
+                />
               </>
             )}
           </div>
         ))}
+        {rows.some((r) => r.list.length > 0) && (
+          <p className="chart-note">
+            Яркая часть — хорошо или тянет вперёд, бледная — непросто или не тянет.
+          </p>
+        )}
       </section>
 
       {series.length > 0 && (
@@ -157,9 +178,9 @@ export default function Compare({ diaries, entries, onBack }) {
               </button>
             ))}
           </div>
-          <p className="axis-plus">↑ хорошо</p>
+          <p className="axis-plus">↑ {AXIS_WORDS[mode].up}</p>
           <WaveChart series={series} />
-          <p className="axis-minus">↓ непросто</p>
+          <p className="axis-minus">↓ {AXIS_WORDS[mode].down}</p>
           {byTraining ? (
             <div className="x-labels">
               {trainingAxisLabels(counts).map((l) => (

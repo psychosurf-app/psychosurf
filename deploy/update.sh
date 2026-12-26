@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Updates psychosurf.ru to the newest code from GitHub: server, app and web server.
+# Updates psychosurf.ru to the newest code from GitHub: server, app, advice texts and web server.
 # Run on the server as root:  bash /opt/psychosurf/app/deploy/update.sh
 # If any step fails, it stops and says so; the site keeps the previous app files.
 set -euo pipefail
 
 APP=${APP:-/opt/psychosurf/app}
+ADVICE=${ADVICE:-/opt/psychosurf/advice}
 WWW=${WWW:-/var/www/psychosurf}
 CADDYFILE=${CADDYFILE:-/etc/caddy/Caddyfile}
 HEALTH=${HEALTH:-http://localhost:3000/api/health}
@@ -51,6 +52,8 @@ set -E
 
 if [ "${1:-}" != "--pulled" ]; then
   as_app git -C "$APP" pull --ff-only --quiet
+  # Texts of the advice live in a private repo, read with its own key.
+  as_app env GIT_SSH_COMMAND="ssh -i /opt/psychosurf/.ssh/advice_key" git -C "$ADVICE" pull --ff-only --quiet
   exec bash "$APP/deploy/update.sh" --pulled # the script itself may have just changed
 fi
 install_all

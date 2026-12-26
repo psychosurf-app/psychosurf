@@ -3,7 +3,7 @@ import { bagOf } from '../bags.js';
 import { daysBetween } from '../period.js';
 import { sortEntries } from '../points.js';
 import { pickVariant, fillPhrase } from './phrases.js';
-import { addSupport, emotionPlus, motivationPlus, withEmotions, zoneShift } from './rules.js';
+import { addSupport, emotionPlus, motivationPlus, steadyMotivation, withEmotions, zoneShift } from './rules.js';
 
 // "Коротко" card in the diary of one sport (idea I-32).
 // Phrases are Yana's approved texts, chosen by fixed rules. No AI (R-8, V-16).
@@ -50,7 +50,7 @@ export function diarySummary(list, allEntries) {
     id: id.replace(/-(better|worse)$/, ''),
     key: id,
     heavy: ['D-5', 'D-8-worse', 'D-4', 'D-7-worse'].includes(id),
-    support: ['D-6', 'D-1', 'D-7-better', 'D-8-better'].includes(id),
+    support: ['D-6', 'D-1', 'D-13', 'D-7-better', 'D-8-better'].includes(id),
     text: fillPhrase(pickVariant(DIARY_PHRASES[id], `${id}|${sorted.length}|${last.id}`), values),
   });
 
@@ -86,7 +86,10 @@ export function diarySummary(list, allEntries) {
     const main = mainBag(sorted);
     const bagPhrase = main && phrase(BAG_PHRASE[main.bag], { k: main.count, n: sorted.length });
     if (main?.bag === 'wiped_out') candidates.push(bagPhrase);
-    if (main && main.bag !== 'wiped_out') candidates.push(bagPhrase);
+    // D-13 stands in the place of the main bag and replaces D-1, which would argue
+    // with minuses on the chart (V-67). With D-2 the bag stays: it says the same, more exactly.
+    if (steadyMotivation(sorted) && main?.bag !== 'paddling') candidates.push(phrase('D-13'));
+    else if (main && main.bag !== 'wiped_out') candidates.push(bagPhrase);
 
     const emotionShift = zoneShift(emo, emotionPlus);
     if (emotionShift) candidates.push(phrase(`D-7-${emotionShift}`));

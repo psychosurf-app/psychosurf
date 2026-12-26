@@ -41,15 +41,22 @@ export function sportGroup(code) {
   return SPORTS.find((s) => s.code === code)?.group ?? 'neutral';
 }
 
-// Diary colors, assigned in the order sports are picked.
-// First three are from the mockups; the rest are placeholders until Yana sets a palette.
+// Diary colors, assigned in the order sports are picked, then in a circle (I-64, Yana 2026-12-06).
+// Teal, orange, purple and grey are not here on purpose: they mean emotions,
+// motivation and bags.
 export const DIARY_COLORS = [
-  '#076a65', // teal
-  '#e0602b', // orange
-  '#6a5ae0', // purple
-  '#d39b1c', // mustard
-  '#2f7fd8', // blue
-  '#c2407a', // raspberry
-  '#4f8a3a', // green
-  '#8a5a44', // brown
+  '#2f6fd8', // blue
+  '#c4307c', // raspberry
+  '#c48a0c', // mustard
+  '#24306e', // dark blue
+  '#8a5536', // brown
+  '#2b2d30', // graphite
 ];
+
+// The palette before I-64. A diary saved with an old color gets the new one of the same place.
+const OLD_COLORS = ['#076a65', '#e0602b', '#6a5ae0', '#d39b1c', '#2f7fd8', '#c2407a', '#4f8a3a', '#8a5a44'];
+
+export function currentColor(color) {
+  const i = OLD_COLORS.indexOf(color?.toLowerCase());
+  return i === -1 ? color : DIARY_COLORS[i % DIARY_COLORS.length];
+}

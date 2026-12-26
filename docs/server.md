@@ -31,7 +31,7 @@ Caddy (`deploy/Caddyfile`): `/api/*` → `localhost:3000`, остальное �
 
 ## Частые действия (на сервере под root)
 
-Обновить всё после merge в main (сервер, приложение, настройки адреса):
+Обновить всё после merge в main (сервер, приложение, тексты советов, настройки адреса):
 
 ```
 bash /opt/psychosurf/app/deploy/update.sh
@@ -39,7 +39,7 @@ bash /opt/psychosurf/app/deploy/update.sh
 
 Закрытый тест: войти на сайт могут только адреса из `TESTER_EMAILS` в `.env` (через запятую; `*` — все). После правки `.env`: `systemctl restart psychosurf`.
 
-Обновить тексты советов после нового pool.json:
+Обновить только тексты советов после нового pool.json:
 
 ```
 cd /opt/psychosurf/advice && sudo -u psychosurf env GIT_SSH_COMMAND="ssh -i /opt/psychosurf/.ssh/advice_key" git pull && systemctl restart psychosurf

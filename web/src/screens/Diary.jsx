@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import WaveChart from '../components/WaveChart.jsx';
+import BagIcon from '../components/BagIcon.jsx';
 import CatchView from '../components/CatchView.jsx';
 import PeriodChips from '../components/PeriodChips.jsx';
 import { useTelegramBackButton } from '../telegram.js';
@@ -7,14 +8,15 @@ import { OPTION_BY_CODE } from '../data/options.js';
 import { BAGS, bagOf } from '../lib/bags.js';
 import { countText } from '../lib/format.js';
 import { describePeriod, inRange, shortDate } from '../lib/period.js';
-import { axisLabelIndexes } from '../lib/axis.js';
+import { usePeriod } from '../lib/usePeriod.js';
+import { AXIS_WORDS, axisLabelIndexes } from '../lib/axis.js';
 import { emotionPoint, motivationPoint, sortEntries } from '../lib/points.js';
 import { diarySummary } from '../lib/analysis/diary.js';
 import { BurnoutArticleButton, RedFlagText } from '../components/ArticleCards.jsx';
 
 // Diary of one sport with charts, mockup G-16 v1 (ideas I-14, I-17, I-27).
-// Tabs "Графики" and "Улов" (G-4) share one period: week, month or custom (V-15).
-// "Коротко" card from Yana's phrases D-1 — D-12 (I-32).
+// Tabs "Графики" and "Улов" (G-4) share one period: 7 days, 30 days or custom (I-62).
+// "Коротко" card from Yana's phrases D-1 — D-13 (I-32).
 // With a red flag the card shows the red flag text instead (R-22, phrases doc).
 
 const TRAININGS = ['тренировка', 'тренировки', 'тренировок'];
@@ -29,7 +31,7 @@ const CHART_MODES = [
 export default function Diary({ diary, entries, onBack, onAddEntry, onOpenEntry, redFlag, onOpenArticle }) {
   const telegramHandlesBack = useTelegramBackButton(onBack);
   const [tab, setTab] = useState('charts');
-  const [period, setPeriod] = useState({ type: 'month' });
+  const [period, setPeriod] = usePeriod('diary');
   const [mode, setMode] = useState('both');
   const [showAll, setShowAll] = useState(false);
 
@@ -141,9 +143,9 @@ export default function Diary({ diary, entries, onBack, onAddEntry, onOpenEntry,
                   ))}
                 </div>
 
-                <p className="axis-plus">↑ в плюс</p>
+                <p className="axis-plus">↑ {AXIS_WORDS[mode].up}</p>
                 <WaveChart series={series} pairs={mode === 'both'} />
-                <p className="axis-minus">↓ в минус</p>
+                <p className="axis-minus">↓ {AXIS_WORDS[mode].down}</p>
 
                 <div className="x-labels">
                   {list.map((_, i) =>
@@ -217,7 +219,8 @@ export default function Diary({ diary, entries, onBack, onAddEntry, onOpenEntry,
                   className="training-row"
                   onClick={() => onOpenEntry(e)}
                 >
-                  <span className="dot" style={{ background: bag?.color ?? 'var(--hint)' }} />
+                  {/* One neutral color: bag colors look like the chart lines here (I-65 item 1). */}
+                  <span className="row-bag-icon">{bag && <BagIcon color="#9aa0a5" size={26} />}</span>
                   <span className="row-date">{shortDate(e.trainingDate)}</span>
                   <span className="row-text">
                     <span className="row-bag">{bag?.name ?? 'Ничего не чувствую'}</span>
